@@ -58,6 +58,7 @@ Website Input ────┘       |
 - Opt-out handling and human escalation.
 - Error queue for failed pipeline operations.
 - Evaluation scripts for extraction, routing, reliability, and safety.
+- End-to-end demonstration script.
 
 ## 4. Technology Stack
 
@@ -108,6 +109,8 @@ The system also calculates a confidence score based on the completeness of extra
 
 Safety and opt-out checks take priority over normal lead classification.
 
+Note: Consultation booking and follow-up actions are currently simulated. Actual calendar booking and external messaging integrations are not implemented.
+
 ## 7. Project Structure
 
 ```text
@@ -151,6 +154,7 @@ lead-automation/
 ├── tests/
 │
 ├── pipeline.py
+├── demo.py
 ├── .env.example
 └── README.md
 ```
@@ -196,7 +200,7 @@ Pull the model:
 ollama pull llama3.2
 ```
 
-Start Ollama:
+Start Ollama if it is not already running:
 
 ```bash
 ollama serve
@@ -206,13 +210,29 @@ Configure environment variables using `.env.example` as a reference.
 
 ## 9. Running the Project
 
-Run the evaluation:
+### Run the End-to-End Demo
+
+```bash
+python demo.py
+```
+
+This demonstrates:
+
+1. Receiving a simulated website lead.
+2. Normalizing the incoming data.
+3. Extracting qualification information using the LLM.
+4. Calculating the lead score.
+5. Saving the lead in the SQLite CRM.
+6. Automatically routing the lead.
+7. Displaying the final result and activity history.
+
+### Run the Main Evaluation
 
 ```bash
 python -m evaluation.run_evaluation
 ```
 
-Run individual evaluations:
+### Run Individual Evaluations
 
 ```bash
 python -m evaluation.evaluate_actions
@@ -226,7 +246,7 @@ python -m evaluation.evaluate_crm_failure
 python -m evaluation.compare_prompts
 ```
 
-Run the unit tests:
+### Run Unit Tests
 
 ```bash
 python -m pytest -v
@@ -234,7 +254,31 @@ python -m pytest -v
 
 ## 10. Evaluation Results
 
-The current evaluation results include:
+The project includes separate evaluations for classification, extraction, routing, safety, duplicate handling, and failure scenarios.
+
+### Main Classification Evaluation
+
+Latest recorded evaluation:
+
+| Metric | Result |
+|---|---:|
+| Processed non-duplicate leads | 27 |
+| Accuracy | 77.78% |
+| Average latency | 4.06 seconds |
+| Hot precision | 83% |
+| Hot recall | 100% |
+| Warm recall | 38% |
+| Cold recall | 93% |
+
+The evaluation dataset contains Hot, Warm, Cold, ambiguous, safety-related, and noisy examples.
+
+Hot lead recall reached 100%, meaning all Hot examples in this evaluation were correctly identified.
+
+Warm classification remains the main weakness and an area for improvement.
+
+Three duplicate cases were evaluated separately rather than included in the classification accuracy.
+
+### Additional Evaluation Results
 
 | Evaluation | Result |
 |---|---:|
@@ -248,29 +292,20 @@ The current evaluation results include:
 | CRM failure handling | 5/5 passed |
 | End-to-end idempotency | 5/5 passed |
 
-### Main Classification Evaluation
-
-The main evaluation used 27 non-duplicate leads.
-
-- Accuracy: 85.19%
-- Hot recall: 100%
-- Average latency: 4.36 seconds
-
-Warm classification was the main weakness, with a recall of 50%.
-
-Three duplicate cases were evaluated separately rather than included in the classification accuracy.
-
 ### Prompt Comparison
 
 Two qualification prompts were tested using four extraction examples.
 
 Both achieved 14/14 correct fields.
 
-Prompt A average latency: 4.70 seconds.
-
-Prompt B average latency: 3.51 seconds.
+- Prompt A average latency: 4.70 seconds.
+- Prompt B average latency: 3.51 seconds.
 
 This is a small comparison sample and should not be interpreted as proof of general performance superiority.
+
+The main pipeline currently uses `qualification_v1`.
+
+Evaluation results may vary between runs because LLM outputs are not completely deterministic.
 
 ## 11. Reliability and Safety
 
